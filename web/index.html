@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>flowfield</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font-family: system-ui, sans-serif;
+        background: #101418;
+        color: #e6e9ee;
+      }
+      canvas {
+        image-rendering: pixelated;
+        border: 1px solid #2a3139;
+        background: #000;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>flowfield</h1>
+    <p>
+      Status: <span data-testid="status">connecting</span>
+    </p>
+    <canvas data-testid="grid" width="16" height="16"></canvas>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

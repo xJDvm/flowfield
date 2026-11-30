@@ -2,6 +2,7 @@
   "name": "flowfield",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "Workspace root for the flowfield web client.",
   "license": "MIT",
   "engines": {
@@ -11,7 +12,12 @@
     "web"
   ],
   "scripts": {
-    "lint": "echo \"no web workspace yet\"",
-    "test": "echo \"no web workspace yet\""
+    "dev": "concurrently -n backend,web \"uv run --directory backend python -m flowfield\" \"vite --config web/vite.config.ts\"",
+    "typecheck": "tsc --noEmit -p web",
+    "lint": "eslint .",
+    "test": "vitest run --root web"
+  },
+  "devDependencies": {
+    "concurrently": "10.0.7"
   }
 }
