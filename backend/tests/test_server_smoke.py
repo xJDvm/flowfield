@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import struct
+import time
 
 import pytest
 from fastapi import WebSocketDisconnect
@@ -26,6 +27,19 @@ def _decode_frame(data: bytes) -> tuple[int, int, int]:
     return flags, tick, count
 
 
+def _wait_until_released(client: TestClient, timeout: float = 5.0) -> None:
+    """Wait until ``/healthz`` no longer counts any session, failing after ``timeout`` seconds.
+
+    The test client cancels the application right after a disconnect. Waiting here lets the
+    server finish the closed session first, which avoids a spurious ``CancelledError`` at teardown.
+    """
+    deadline = time.monotonic() + timeout
+    while client.get("/healthz").json()["sessions"] != 0:
+        if time.monotonic() > deadline:
+            raise AssertionError("session was not released after the client disconnected")
+        time.sleep(0.01)
+
+
 def test_healthz_reports_no_sessions() -> None:
     with TestClient(create_app(Settings())) as client:
         response = client.get("/healthz")
@@ -34,25 +48,26 @@ def test_healthz_reports_no_sessions() -> None:
 
 
 def test_session_steps_and_streams_frame_with_tick_one() -> None:
-    with (
-        TestClient(create_app(Settings())) as client,
-        client.websocket_connect("/ws", headers={"origin": ORIGIN}) as ws,
-    ):
-        welcome = json.loads(ws.receive_text())
-        assert welcome["t"] == "welcome"
-        assert welcome["v"] == 1
-        assert welcome["width"] == 64
-        assert json.loads(ws.receive_text())["t"] == "grid"
+    with TestClient(create_app(Settings())) as client:
+        try:
+            with client.websocket_connect("/ws", headers={"origin": ORIGIN}) as ws:
+                welcome = json.loads(ws.receive_text())
+                assert welcome["t"] == "welcome"
+                assert welcome["v"] == 1
+                assert welcome["width"] == 64
+                assert json.loads(ws.receive_text())["t"] == "grid"
 
-        ws.send_text(json.dumps({"t": "control", "action": "step"}))
-        # Frames are latest-wins, so the frame of tick 0 sent at connect may be superseded.
-        for _ in range(3):
-            flags, tick, count = _decode_frame(ws.receive_bytes())
-            if tick == 1:
-                break
-        assert tick == 1
-        assert flags == 0
-        assert count == 0
+                ws.send_text(json.dumps({"t": "control", "action": "step"}))
+                # Frames are latest-wins, so the frame of tick 0 sent at connect may be superseded.
+                for _ in range(3):
+                    flags, tick, count = _decode_frame(ws.receive_bytes())
+                    if tick == 1:
+                        break
+                assert tick == 1
+                assert flags == 0
+                assert count == 0
+        finally:
+            _wait_until_released(client)
 
 
 @pytest.mark.parametrize("origin", [None, "https://example.invalid"])
