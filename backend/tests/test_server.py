@@ -256,7 +256,9 @@ def test_play_advances_ticks_and_pause_stops_them() -> None:
 
 
 def test_reset_twice_with_same_seed_gives_identical_digests_per_step() -> None:
-    with TestClient(create_app(_settings())) as client, _session(client) as ws:
+    # Two scripts send about 60 messages back to back; the rate limit is not under test here.
+    settings = _settings(rate_per_second=10000)
+    with TestClient(create_app(settings)) as client, _session(client) as ws:
         _handshake(ws)
         first = _run_script(ws)
         second = _run_script(ws)
