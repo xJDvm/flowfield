@@ -15,7 +15,8 @@
     "dev": "concurrently -n backend,web \"uv run --directory backend python -m flowfield\" \"vite --config web/vite.config.ts\"",
     "typecheck": "tsc --noEmit -p web",
     "lint": "eslint .",
-    "test": "vitest run --root web"
+    "test": "vitest run --root web",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "concurrently": "10.0.7"

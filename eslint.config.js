@@ -15,6 +15,21 @@ export default tseslint.config(
     },
   },
   {
+    files: ["playwright.config.ts", "e2e/**/*.ts"],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.strictTypeChecked,
+      tseslint.configs.stylisticTypeChecked,
+    ],
+    languageOptions: {
+      globals: globals.node,
+      parserOptions: {
+        project: "tsconfig.json",
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+  {
     files: ["web/**/*.ts"],
     extends: [
       js.configs.recommended,
