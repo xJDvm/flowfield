@@ -16,6 +16,19 @@
         image-rendering: pixelated;
         border: 1px solid #2a3139;
         background: #000;
+        cursor: crosshair;
+        touch-action: none;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 0;
+      }
+      .toolbar button[aria-pressed="true"] {
+        background: #2a3139;
+        color: #e6e9ee;
       }
     </style>
   </head>
@@ -24,6 +37,16 @@
     <p>
       Status: <span data-testid="status">connecting</span>
     </p>
+    <div class="toolbar" role="toolbar" aria-label="Edit tools">
+      <button type="button" data-testid="tool-wall" aria-pressed="true">Wall</button>
+      <button type="button" data-testid="tool-erase" aria-pressed="false">Erase</button>
+      <button type="button" data-testid="tool-exit" aria-pressed="false">Exit</button>
+      <button type="button" data-testid="tool-spawn" aria-pressed="false">Spawn</button>
+      <label>
+        Brush
+        <input type="range" min="0" max="8" value="1" data-testid="brush-size" />
+      </label>
+    </div>
     <canvas data-testid="grid" width="16" height="16"></canvas>
     <script type="module" src="/src/main.ts"></script>
   </body>
