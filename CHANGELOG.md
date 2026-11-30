@@ -24,7 +24,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - No authentication; the server is intended for loopback use only.
 - Reset has no rate limit of its own and is subject only to the general message rate limit.
 - Invalid `speed` values (empty or NaN) are not caught by a try/catch yet.
-- `npm install` requires `--legacy-peer-deps` when the peer dependency tree is not satisfied; the lockfile is the reference.
 - The integer weight table is capped at 2^25 for `k_s` above about 2.08, so the cap changes the transition weights for larger values.
 
 [Unreleased]: https://github.com/xJDvm/flowfield/compare/v0.1.0...HEAD

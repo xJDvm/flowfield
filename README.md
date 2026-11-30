@@ -2,7 +2,7 @@
 
 A deterministic crowd-flow simulator: a cellular automaton with a static floor field, served over a WebSocket and drawn live in the browser.
 
-<!-- CI badge: to be added with the GitHub Actions workflow (portfolio item 18). -->
+[![CI](https://github.com/xJDvm/flowfield/actions/workflows/ci.yml/badge.svg)](https://github.com/xJDvm/flowfield/actions/workflows/ci.yml)
 
 ![flowfield screenshot](docs/screenshot.png)
 
@@ -60,8 +60,6 @@ npm run dev
 ```
 
 Open <http://127.0.0.1:5173>. `npm run dev` starts the backend on `127.0.0.1:8765` and the Vite dev server on `127.0.0.1:5173`, which proxies `/ws` to the backend.
-
-If `npm ci` fails because of the peer dependency tree, run `npm install --legacy-peer-deps` instead. The lockfile is the reference.
 
 ## Usage
 
@@ -151,7 +149,7 @@ No numbers are published in this README. Results depend on the machine, so measu
 - **One simulation per connection.** Sessions do not share state, so there is no multi-user view.
 - **Pure Python, capped size.** The simulation runs on the event loop thread. It is limited to 256 × 256 cells and 10 000 agents.
 - **No dynamic floor field yet.** The field is static and is recomputed only when walls or exits change.
-- **Reset has no rate limit of its own.** It is limited only by the general message rate. Worst case, a reset of a 256 × 256 grid with 10 000 agents costs about 19 ms of server time.
+- **Reset has no rate limit of its own.** It is limited only by the general message rate. The worst-case cost of a reset of a 256 × 256 grid with 10 000 agents is not measured here.
 - **Dropped-frame count is inferred on the client.** The client counts gaps in tick numbers, so it is an estimate rather than an exact server count.
 - **Invalid `speed` values are not handled.** An empty or NaN value in the speed field is not caught by a try/catch yet. This is a known gap.
 
