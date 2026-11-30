@@ -5,30 +5,124 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>flowfield</title>
     <style>
+      :root {
+        color-scheme: dark;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
       body {
         margin: 0;
         padding: 16px;
         font-family: system-ui, sans-serif;
+        line-height: 1.4;
         background: #101418;
         color: #e6e9ee;
       }
-      canvas {
-        image-rendering: pixelated;
-        border: 1px solid #2a3139;
-        background: #000;
-        cursor: crosshair;
-        touch-action: none;
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.5rem;
       }
-      .toolbar {
+      p {
+        margin: 8px 0;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        min-height: 36px;
+        padding: 6px 12px;
+        border: 1px solid #2a3139;
+        border-radius: 6px;
+        background: #1a2028;
+        cursor: pointer;
+      }
+      button:hover:not(:disabled) {
+        background: #232b35;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid #5b9dff;
+        outline-offset: 2px;
+      }
+      .toolbar button[aria-pressed="true"] {
+        background: #2a3139;
+        color: #e6e9ee;
+      }
+      input[type="number"] {
+        width: 9rem;
+        min-height: 36px;
+        padding: 4px 8px;
+        border: 1px solid #2a3139;
+        border-radius: 6px;
+        background: #0b0e12;
+      }
+      input[type="range"] {
+        width: min(100%, 14rem);
+        accent-color: #21918c;
+      }
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .toolbar,
+      .playback {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 8px;
         margin: 8px 0;
       }
-      .toolbar button[aria-pressed="true"] {
-        background: #2a3139;
-        color: #e6e9ee;
+      canvas {
+        display: block;
+        box-sizing: border-box;
+        max-width: 100%;
+        height: auto;
+        image-rendering: pixelated;
+        border: 1px solid #2a3139;
+        background: #000;
+        cursor: crosshair;
+        touch-action: none;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+        gap: 8px;
+        margin: 12px 0 0;
+        padding: 0;
+      }
+      .stats div {
+        min-width: 0;
+        padding: 8px 10px;
+        border: 1px solid #2a3139;
+        border-radius: 6px;
+        background: #171d24;
+      }
+      .stats .wide {
+        grid-column: 1 / -1;
+      }
+      .stats dt {
+        font-size: 0.8rem;
+        color: #9aa4b2;
+      }
+      .stats dd {
+        margin: 0;
+        font-family: ui-monospace, monospace;
+        font-size: 1.25rem;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+      .stats .wide dd {
+        font-size: 1rem;
       }
     </style>
   </head>
@@ -47,7 +141,60 @@
         <input type="range" min="0" max="8" value="1" data-testid="brush-size" />
       </label>
     </div>
+    <div class="playback" role="toolbar" aria-label="Playback">
+      <button type="button" data-testid="play">Play</button>
+      <button type="button" data-testid="pause">Pause</button>
+      <button type="button" data-testid="step">Step</button>
+      <button type="button" data-testid="reset">Reset</button>
+      <label>
+        Seed
+        <input
+          type="number"
+          min="0"
+          max="4294967295"
+          step="1"
+          value="0"
+          inputmode="numeric"
+          data-testid="seed"
+        />
+      </label>
+      <label>
+        Speed
+        <input type="range" min="1" max="60" value="20" data-testid="speed" />
+        <output data-testid="speed-value">20 tps</output>
+      </label>
+      <label>
+        <input type="checkbox" checked data-testid="heatmap" />
+        Heatmap
+      </label>
+    </div>
     <canvas data-testid="grid" width="16" height="16"></canvas>
+    <dl class="stats" aria-label="Live statistics">
+      <div>
+        <dt>Tick</dt>
+        <dd data-testid="stat-tick">0</dd>
+      </div>
+      <div>
+        <dt>Agents</dt>
+        <dd data-testid="stat-agents">0</dd>
+      </div>
+      <div>
+        <dt>Exited</dt>
+        <dd data-testid="stat-exited">0</dd>
+      </div>
+      <div>
+        <dt>Flow (last 60 ticks)</dt>
+        <dd data-testid="stat-flow">0</dd>
+      </div>
+      <div>
+        <dt>Dropped frames</dt>
+        <dd data-testid="stat-dropped">0</dd>
+      </div>
+      <div class="wide">
+        <dt>Digest</dt>
+        <dd data-testid="stat-digest">-</dd>
+      </div>
+    </dl>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

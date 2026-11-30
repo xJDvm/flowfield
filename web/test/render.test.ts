@@ -88,6 +88,25 @@ describe("paintScene", () => {
     expect(pixelOf(target, 1, 0)).toEqual([...rampColor(0), 255]);
   });
 
+  it("colours reachable empty cells with one flat colour when the heatmap is off", () => {
+    const target = blankTarget(3, 2);
+    paintScene(target, { ...scene, agents: new Uint16Array(0) }, { heatmap: false });
+
+    const flat = [30, 35, 42, 255];
+    expect(pixelOf(target, 1, 0)).toEqual(flat);
+    expect(pixelOf(target, 2, 1)).toEqual(flat);
+    expect(pixelOf(target, 1, 1)).toEqual(flat);
+    expect(pixelOf(target, 0, 0)).toEqual(WALL);
+    expect(pixelOf(target, 2, 0)).toEqual(EXIT);
+    expect(pixelOf(target, 0, 1)).toEqual(UNREACHABLE);
+  });
+
+  it("keeps agents visible when the heatmap is off", () => {
+    const target = blankTarget(3, 2);
+    paintScene(target, { ...scene, agents: Uint16Array.from([1, 0]) }, { heatmap: false });
+    expect(pixelOf(target, 1, 0)).toEqual(AGENT);
+  });
+
   it("rejects an image whose size differs from the scene", () => {
     expect(() => { paintScene(blankTarget(2, 2), scene); }).toThrow(RangeError);
   });

@@ -29,7 +29,19 @@ const RAMP_HIGH: Rgb = [253, 231, 37];
 const WALL_COLOUR: Rgb = [40, 44, 52];
 const EXIT_COLOUR: Rgb = [80, 200, 120];
 const UNREACHABLE_COLOUR: Rgb = [16, 18, 22];
+const EMPTY_COLOUR: Rgb = [30, 35, 42];
 const AGENT_COLOUR: Rgb = [255, 90, 90];
+
+/** Display options of {@link paintScene}. */
+export interface PaintOptions {
+  /**
+   * Whether reachable empty cells are coloured by their floor field (`true`) or all share one
+   * flat colour (`false`).
+   */
+  readonly heatmap: boolean;
+}
+
+const DEFAULT_PAINT: PaintOptions = { heatmap: true };
 
 /**
  * Maps a normalised value to the heatmap colour ramp, a piecewise-linear path through three
@@ -46,15 +58,20 @@ export function rampColor(t: number): Rgb {
 /**
  * Paints a scene into `image` at one pixel per cell.
  *
- * Walls and exits have fixed colours, unreachable cells are dark, and every other cell is
- * coloured by its floor field normalised by the largest reachable value. Agents are drawn on
- * top; agent positions outside the grid are ignored.
+ * Walls and exits have fixed colours, unreachable cells are dark, and reachable empty cells are
+ * coloured by their floor field normalised by the largest reachable value, or by one flat colour
+ * when the heatmap is off. Agents are drawn on top; agent positions outside the grid are ignored.
  *
  * @param image Target of the same size as the scene; its pixels are overwritten.
  * @param scene The snapshot to paint.
+ * @param options Display options; the heatmap is on by default.
  * @throws {RangeError} If `image` or a scene array does not match `width × height`.
  */
-export function paintScene(image: PixelTarget, scene: Scene): void {
+export function paintScene(
+  image: PixelTarget,
+  scene: Scene,
+  options: PaintOptions = DEFAULT_PAINT,
+): void {
   const { width, height } = scene;
   const cellCount = width * height;
   if (image.width !== width || image.height !== height) {
@@ -71,7 +88,12 @@ export function paintScene(image: PixelTarget, scene: Scene): void {
 
   const pixels = image.data;
   for (let index = 0; index < cellCount; index++) {
-    const colour = cellColour(scene.cells[index] ?? 0, scene.field[index] ?? 0, largest);
+    const colour = cellColour(
+      scene.cells[index] ?? 0,
+      scene.field[index] ?? 0,
+      largest,
+      options.heatmap,
+    );
     writePixel(pixels, index, colour);
   }
   for (let agent = 0; agent + 1 < scene.agents.length; agent += 2) {
@@ -81,10 +103,11 @@ export function paintScene(image: PixelTarget, scene: Scene): void {
   }
 }
 
-function cellColour(cell: number, field: number, largest: number): Rgb {
+function cellColour(cell: number, field: number, largest: number, heatmap: boolean): Rgb {
   if (cell === CELL_WALL) return WALL_COLOUR;
   if (cell === CELL_EXIT) return EXIT_COLOUR;
   if (field === FIELD_UNREACHABLE) return UNREACHABLE_COLOUR;
+  if (!heatmap) return EMPTY_COLOUR;
   return rampColor(largest === 0 ? 0 : field / largest);
 }
 
